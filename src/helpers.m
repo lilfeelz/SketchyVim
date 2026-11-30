@@ -1,9 +1,7 @@
 #include "helpers.h"
 
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 bool vfork_exec(char *command, struct env_vars* env_vars) {
-    int pid = vfork();
+    int pid = fork();
     if (pid == -1) return false;
     if (pid !=  0) return true;
 
@@ -16,9 +14,8 @@ bool vfork_exec(char *command, struct env_vars* env_vars) {
     }
 
     char *exec[] = { "/usr/bin/env", "sh", "-c", command, NULL};
-    exit(execvp(exec[0], exec));
+    _exit(execvp(exec[0], exec));
 }
-#pragma clang diagnostic pop
 
 char* cfstring_get_cstring(CFStringRef text_ref) {
   CFIndex length = CFStringGetLength(text_ref);
@@ -41,22 +38,6 @@ char* string_copy(char* s) {
 
 const char* get_name_for_pid(uint64_t pid) {
   return [[[NSRunningApplication runningApplicationWithProcessIdentifier:pid] localizedName] UTF8String];
-}
-
-// Called from the window detector's plain pthread, which has no autorelease pool: without its
-// own pool every lookup leaks the autoreleased NSRunningApplication.
-char* get_bundle_id_for_pid(uint64_t pid) {
-  char *copy = NULL;
-  @autoreleasepool {
-    NSString *bundle_id = [[NSRunningApplication runningApplicationWithProcessIdentifier:pid] bundleIdentifier];
-    if (bundle_id) {
-      const char *utf8 = [bundle_id UTF8String];
-      copy = malloc(strlen(utf8) + 1);
-      if (copy)
-        strcpy(copy, utf8);
-    }
-  }
-  return copy;
 }
 
 const char* read_file(char* path) {

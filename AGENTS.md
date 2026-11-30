@@ -1,6 +1,6 @@
 # SketchyVim: vim bindings in macOS text fields
 
-Fork of `FelixKratz/SketchyVim`. C and Objective-C (`.c`, `.m`), synchronizes accessible macOS text fields with `libvim`.
+Fork of `FelixKratz/SketchyVim`. C and Objective-C (`.c`, `.m`), synchronizes accessible macOS text fields with `libvim`. Local commits are bug fixes on top of upstream.
 
 ## Commands
 
@@ -23,6 +23,6 @@ make clean      # remove bin/
 ## Rules
 
 - Keep changes small and focused so rebasing onto upstream stays possible.
-- Accessibility APIs require codesigning (`svim-cert`); unsigned builds lose permissions.
-- `make lib` updates committed `lib/libvim.a` and runs `check-lib`; only run when `libvim/` changes.
+- Accessibility APIs require codesigning (`svim-cert`), which the default target applies; unsigned builds silently lose permissions.
+- `make lib` updates committed `lib/libvim.a` and runs `check-lib`; only run when `libvim/` changes and commit the result deliberately.
 - Only `origin` is configured; add `upstream` before pulling from `FelixKratz/SketchyVim`.
