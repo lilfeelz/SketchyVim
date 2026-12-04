@@ -17,8 +17,10 @@ static void tick(CFRunLoopTimerRef t, void* info) {
                                     &app) != kAXErrorSuccess || !app)
     return;
 
+  // A failed read publishes pid 0, which the blacklist treats as ignored
+  // until the next successful poll: fail safe rather than keep a stale filter.
   pid_t pid = 0;
-  AXUIElementGetPid((AXUIElementRef)app, &pid);
+  if (AXUIElementGetPid((AXUIElementRef)app, &pid) != kAXErrorSuccess) pid = 0;
   CFRelease(app);
 
   if (pid == last_pid) return;
@@ -28,6 +30,10 @@ static void tick(CFRunLoopTimerRef t, void* info) {
 
 void window_detector_set_callback(window_detector_callback callback) {
   user_callback = callback;
+}
+
+void window_detector_note_pid(pid_t pid) {
+  last_pid = pid;
 }
 
 void window_detector_begin(void) {
