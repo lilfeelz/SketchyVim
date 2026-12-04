@@ -18,8 +18,9 @@ static void tick(CFRunLoopTimerRef t, void* info) {
     return;
 
   pid_t pid = 0;
-  AXUIElementGetPid((AXUIElementRef)app, &pid);
+  AXError error = AXUIElementGetPid((AXUIElementRef)app, &pid);
   CFRelease(app);
+  if (error != kAXErrorSuccess) return;
 
   if (pid == last_pid) return;
   last_pid = pid;
@@ -28,6 +29,10 @@ static void tick(CFRunLoopTimerRef t, void* info) {
 
 void window_detector_set_callback(window_detector_callback callback) {
   user_callback = callback;
+}
+
+void window_detector_note_pid(pid_t pid) {
+  last_pid = pid;
 }
 
 void window_detector_begin(void) {

@@ -51,7 +51,9 @@ static void set_front_app(NSRunningApplication* app) {
     __atomic_store_n(&g_event_tap.front_app_ignored,
                      event_tap_check_blacklist(&g_event_tap, name, bundle_id),
                      __ATOMIC_RELEASE);
-    ax_front_app_changed(&g_ax, app ? app.processIdentifier : 0);
+    pid_t pid = app ? app.processIdentifier : 0;
+    if (app) window_detector_note_pid(pid);
+    ax_front_app_changed(&g_ax, pid);
 }
 
 static void window_detector_focus_changed(pid_t pid) {
