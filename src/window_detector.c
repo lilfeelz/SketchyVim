@@ -17,10 +17,11 @@ static void tick(CFRunLoopTimerRef t, void* info) {
                                     &app) != kAXErrorSuccess || !app)
     return;
 
+  // A failed read publishes pid 0, which the blacklist treats as ignored
+  // until the next successful poll: fail safe rather than keep a stale filter.
   pid_t pid = 0;
-  AXError error = AXUIElementGetPid((AXUIElementRef)app, &pid);
+  if (AXUIElementGetPid((AXUIElementRef)app, &pid) != kAXErrorSuccess) pid = 0;
   CFRelease(app);
-  if (error != kAXErrorSuccess) return;
 
   if (pid == last_pid) return;
   last_pid = pid;
